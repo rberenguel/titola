@@ -84,6 +84,10 @@
         #canvas.dragging {
             cursor: move;
         }
+
+        #canvas.resizing {
+            cursor: nwse-resize;
+        }
         
         .text-marker {
             position: absolute;
@@ -278,9 +282,9 @@
         <h1>🎨 GIF Text Editor</h1>
         
         <div class="upload-section">
-            <input type="file" id="fileInput" accept="image/gif">
+            <input type="file" id="fileInput" accept="image/gif,video/mp4,video/quicktime,video/webm">
             <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
-                📁 Upload GIF
+                📁 Upload GIF or Video
             </button>
         </div>
         
@@ -313,9 +317,62 @@
                     </h3>
                     
                     <div id="addNewButton">
-                        <button class="success" onclick="app.showAddForm()">➕ Add New Text</button>
+                        <button class="success" onclick="app.ui.showAddTextForm()">➕ Add New Text</button>
                     </div>
-                    
+
+                    <div id="addNewImageButton" style="display: none;">
+                        <input type="file" id="imageInput" accept="image/png,image/jpeg,image/gif" style="display: none;">
+                        <button class="success" onclick="document.getElementById('imageInput').click()">🖼️ Add Image Overlay</button>
+                    </div>
+
+                    <div id="imageForm" style="display: none;">
+                        <label>Image Name:</label>
+                        <input type="text" id="imageName" placeholder="Image name..." readonly>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <div>
+                                <label>Start Frame:</label>
+                                <input type="number" id="imageStartFrame" min="0" value="0">
+                            </div>
+                            <div>
+                                <label>End Frame:</label>
+                                <input type="number" id="imageEndFrame" min="0" value="0">
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                            <button onclick="app.ui.setStartFrameToCurrent()" style="font-size: 12px; padding: 6px;">
+                                Set Start = Current
+                            </button>
+                            <button onclick="app.ui.setEndFrameToCurrent()" style="font-size: 12px; padding: 6px;">
+                                Set End = Current
+                            </button>
+                        </div>
+
+                        <label>Width (%):</label>
+                        <input type="number" id="imageWidth" min="1" max="200" value="50">
+
+                        <label>Opacity:</label>
+                        <input type="number" id="imageOpacity" min="0" max="1" step="0.1" value="1.0">
+
+                        <label>Position: <span style="color: #4CAF50; font-size: 12px;">Click/drag on canvas, drag corners to resize</span></label>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <div>
+                                <label style="font-size: 12px;">X (%):</label>
+                                <input type="number" id="imageX" min="0" max="100" value="50">
+                            </div>
+                            <div>
+                                <label style="font-size: 12px;">Y (%):</label>
+                                <input type="number" id="imageY" min="0" max="100" value="50">
+                            </div>
+                        </div>
+
+                        <div id="imageEditButtons">
+                            <button class="success" onclick="app.ui.updateImageLayer()">💾 Update Image</button>
+                            <button onclick="app.ui.cancelImageEdit()">❌ Cancel</button>
+                        </div>
+                    </div>
+
                     <div id="textForm" style="display: none;">
                         <label>Text Content:</label>
                         <input type="text" id="textContent" placeholder="Enter text...">
@@ -332,10 +389,10 @@
                         </div>
                         
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
-                            <button onclick="app.setStartFrameToCurrent()" style="font-size: 12px; padding: 6px;">
+                            <button onclick="app.ui.setStartFrameToCurrent()" style="font-size: 12px; padding: 6px;">
                                 Set Start = Current
                             </button>
-                            <button onclick="app.setEndFrameToCurrent()" style="font-size: 12px; padding: 6px;">
+                            <button onclick="app.ui.setEndFrameToCurrent()" style="font-size: 12px; padding: 6px;">
                                 Set End = Current
                             </button>
                         </div>
@@ -402,25 +459,25 @@
                         </div>
                         
                         <div id="addModeButtons">
-                            <button class="success" onclick="app.addText()">💾 Save Text</button>
-                            <button onclick="app.hideAddForm()">❌ Cancel</button>
+                            <button class="success" onclick="app.ui.addText()">💾 Save Text</button>
+                            <button onclick="app.ui.hideTextForm()">❌ Cancel</button>
                         </div>
-                        
+
                         <div id="editModeButtons" style="display: none;">
-                            <button class="success" onclick="app.updateText()">💾 Update Text</button>
-                            <button onclick="app.cancelEdit()">❌ Cancel</button>
+                            <button class="success" onclick="app.ui.updateLayer()">💾 Update Text</button>
+                            <button onclick="app.ui.cancelEdit()">❌ Cancel</button>
                         </div>
                     </div>
                 </div>
                 
                 <div class="control-group">
-                    <h3 onclick="app.toggleTextList()" style="cursor: pointer; user-select: none;">
-                        <span id="textListToggle">▼</span> Text Layers (<span id="textCount">0</span>)
+                    <h3 onclick="app.ui.toggleLayerList()" style="cursor: pointer; user-select: none;">
+                        <span id="textListToggle">▼</span> Layers (<span id="textCount">0</span>)
                     </h3>
                     <div id="textListContainer">
                         <ul class="text-list" id="textList"></ul>
                         <div style="text-align: center; color: #666; font-size: 12px; padding: 20px;" id="emptyTextMessage">
-                            No text layers yet
+                            No layers yet
                         </div>
                     </div>
                 </div>
@@ -455,7 +512,7 @@
 
     <script src="libs/omggif.min.js"></script>
     <script src="libs/gif.js"></script>
-    
-    <script src="app.js"></script>
+
+    <script type="module" src="app.js"></script>
 </body>
 </html>
