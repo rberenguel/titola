@@ -143,7 +143,7 @@ export class ImageLayer extends Layer {
         // Draw position marker and bounding box if selected
         if (isSelected) {
             // Draw bounding box
-            ctx.strokeStyle = '#4CAF50';
+            ctx.strokeStyle = '#859900';
             ctx.lineWidth = 2;
             ctx.setLineDash([5, 5]);
             ctx.strokeRect(
@@ -156,22 +156,22 @@ export class ImageLayer extends Layer {
 
             // Draw corner resize handles
             const handleSize = 10;
-            ctx.fillStyle = '#4CAF50';
+            ctx.fillStyle = '#859900';
             const corners = this.getCornerPositions(x, y, width, height);
 
             corners.forEach(corner => {
                 ctx.fillRect(corner.x - handleSize / 2, corner.y - handleSize / 2, handleSize, handleSize);
-                ctx.strokeStyle = 'white';
+                ctx.strokeStyle = '#fdf6e3';
                 ctx.lineWidth = 2;
                 ctx.strokeRect(corner.x - handleSize / 2, corner.y - handleSize / 2, handleSize, handleSize);
             });
 
             // Draw center marker
-            ctx.fillStyle = '#4CAF50';
+            ctx.fillStyle = '#859900';
             ctx.beginPath();
             ctx.arc(x, y, 5, 0, Math.PI * 2);
             ctx.fill();
-            ctx.strokeStyle = 'white';
+            ctx.strokeStyle = '#fdf6e3';
             ctx.lineWidth = 2;
             ctx.stroke();
         }

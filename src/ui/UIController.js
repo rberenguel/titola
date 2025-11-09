@@ -87,6 +87,12 @@ export class UIController {
 
         // Editor section
         this.editorSection = document.getElementById('editorSection');
+
+        // Video trim controls
+        this.videoTrimSection = document.getElementById('videoTrimSection');
+        this.videoInfo = document.getElementById('videoInfo');
+        this.videoStartTime = document.getElementById('videoStartTime');
+        this.videoEndTime = document.getElementById('videoEndTime');
     }
 
     /**
@@ -791,5 +797,28 @@ export class UIController {
             loopOnce: this.loopOnce.checked,
             speedMultiplier: parseFloat(this.speedMultiplier.value) || 1.0
         };
+    }
+
+    /**
+     * Show video trim controls
+     */
+    showVideoTrimControls(metadata) {
+        const duration = metadata.duration;
+        const defaultEnd = Math.min(duration, 10);
+
+        this.videoInfo.textContent = `Duration: ${duration.toFixed(1)}s | Size: ${metadata.width}x${metadata.height}`;
+        this.videoStartTime.max = duration;
+        this.videoStartTime.value = 0;
+        this.videoEndTime.max = duration;
+        this.videoEndTime.value = defaultEnd;
+
+        this.videoTrimSection.style.display = 'block';
+    }
+
+    /**
+     * Hide video trim controls
+     */
+    hideVideoTrimControls() {
+        this.videoTrimSection.style.display = 'none';
     }
 }

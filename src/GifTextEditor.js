@@ -31,6 +31,8 @@ export class GifTextEditor {
 
         // File metadata
         this.gifReader = null;
+        this.pendingVideoFile = null;
+        this.videoMetadata = null;
 
         // Initialize
         this.ui.initEventListeners();
@@ -46,43 +48,74 @@ export class GifTextEditor {
         const fileType = file.type;
 
         try {
-            let result;
-
             if (fileType === 'image/gif') {
-                result = await this.gifLoader.loadFromFile(file);
+                const result = await this.gifLoader.loadFromFile(file);
+                this.finalizeLoad(result);
             } else if (fileType.startsWith('video/')) {
-                // Show progress for video loading
-                result = await this.videoLoader.loadFromFile(file, {
-                    targetFps: 10,
-                    maxFrames: 100,
-                    onProgress: (p) => {
-                        console.log('Video loading progress:', Math.round(p * 100) + '%');
-                    }
-                });
+                // For videos, first show trim controls
+                this.pendingVideoFile = file;
+                this.videoMetadata = await this.videoLoader.getVideoMetadata(file);
+                this.ui.showVideoTrimControls(this.videoMetadata);
             } else {
                 alert('Unsupported file type. Please upload a GIF or video file.');
                 return;
             }
-
-            // Store results
-            this.frameCache = result.frameCache;
-            this.frameCount = result.frameCount;
-            this.gifReader = result.gifReader;
-
-            // Set up canvas
-            this.renderer.setDimensions(result.width, result.height);
-
-            // Update UI
-            this.ui.showEditor();
-            this.ui.updateTimeline(this.frameCount);
-
-            // Display first frame
-            this.seekToFrame(0);
-
         } catch (error) {
             console.error('Error loading file:', error);
             alert('Error loading file. Please try another: ' + error.message);
         }
+    }
+
+    /**
+     * Process video with trim settings
+     */
+    async processVideo() {
+        if (!this.pendingVideoFile || !this.videoMetadata) return;
+
+        const startTime = parseFloat(document.getElementById('videoStartTime').value) || 0;
+        const endTime = parseFloat(document.getElementById('videoEndTime').value) || this.videoMetadata.duration;
+
+        try {
+            this.ui.hideVideoTrimControls();
+
+            const result = await this.videoLoader.loadFromFile(this.pendingVideoFile, {
+                targetFps: 5,
+                maxFrames: 100,
+                startTime: startTime,
+                endTime: endTime,
+                onProgress: (p) => {
+                    console.log('Video extraction progress:', Math.round(p * 100) + '%');
+                }
+            });
+
+            this.pendingVideoFile = null;
+            this.videoMetadata = null;
+
+            this.finalizeLoad(result);
+        } catch (error) {
+            console.error('Error processing video:', error);
+            alert('Error processing video: ' + error.message);
+        }
+    }
+
+    /**
+     * Finalize loading after frames are ready
+     */
+    finalizeLoad(result) {
+        // Store results
+        this.frameCache = result.frameCache;
+        this.frameCount = result.frameCount;
+        this.gifReader = result.gifReader;
+
+        // Set up canvas
+        this.renderer.setDimensions(result.width, result.height);
+
+        // Update UI
+        this.ui.showEditor();
+        this.ui.updateTimeline(this.frameCount);
+
+        // Display first frame
+        this.seekToFrame(0);
     }
 
     /**

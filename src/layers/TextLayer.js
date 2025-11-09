@@ -79,11 +79,11 @@ export class TextLayer extends Layer {
 
         // Draw position marker if selected
         if (isSelected) {
-            ctx.fillStyle = this.id === 'preview' ? '#FFA500' : '#4CAF50';
+            ctx.fillStyle = this.id === 'preview' ? '#cb4b16' : '#859900';
             ctx.beginPath();
             ctx.arc(x, y, 5, 0, Math.PI * 2);
             ctx.fill();
-            ctx.strokeStyle = 'white';
+            ctx.strokeStyle = '#fdf6e3';
             ctx.lineWidth = 2;
             ctx.stroke();
         }
