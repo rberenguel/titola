@@ -93,6 +93,9 @@ export class UIController {
         this.videoInfo = document.getElementById('videoInfo');
         this.videoStartTime = document.getElementById('videoStartTime');
         this.videoEndTime = document.getElementById('videoEndTime');
+
+        // Modal
+        this.successModal = document.getElementById('successModal');
     }
 
     /**
@@ -703,9 +706,9 @@ export class UIController {
             const editButtonDisabled = isEditing ? 'disabled' : '';
 
             const hasAnimation = layer.hasAnimation();
-            const animIcon = hasAnimation ? ' 🎬' : '';
+            const animIcon = hasAnimation ? ' <i class="iconoir-keyframe-plus" style="font-size: 14px;"></i>' : '';
 
-            const typeIcon = layer.type === 'text' ? '📝' : '🖼️';
+            const typeIcon = layer.type === 'text' ? '<i class="iconoir-text" style="font-size: 14px;"></i>' : '<i class="iconoir-media-image" style="font-size: 14px;"></i>';
             const displayName = layer.type === 'text' ?
                 `"${layer.text}"` :
                 `${layer.name}`;
@@ -714,8 +717,8 @@ export class UIController {
                 <div class="text-item-header">
                     <strong>${typeIcon} ${layer.type.charAt(0).toUpperCase() + layer.type.slice(1)} ${index + 1}${animIcon}</strong>
                     <div>
-                        <button onclick="app.ui.editLayer(${layer.id}); event.stopPropagation();" ${editButtonDisabled}>${editButtonText}</button>
-                        <button onclick="app.ui.removeLayer(${layer.id}); event.stopPropagation();">Delete</button>
+                        <button onclick="app.ui.editLayer(${layer.id}); event.stopPropagation();" ${editButtonDisabled}><i class="iconoir-edit-pencil"></i>${editButtonText}</button>
+                        <button class="danger" onclick="app.ui.removeLayer(${layer.id}); event.stopPropagation();"><i class="iconoir-trash"></i>Delete</button>
                     </div>
                 </div>
                 <div class="text-item-content">
@@ -737,10 +740,10 @@ export class UIController {
 
         if (this.textListCollapsed) {
             this.layerListContainer.classList.add('collapsed');
-            this.layerListToggle.textContent = '▶';
+            this.layerListToggle.innerHTML = '<i class="iconoir-nav-arrow-right" style="font-size: 14px;"></i>';
         } else {
             this.layerListContainer.classList.remove('collapsed');
-            this.layerListToggle.textContent = '▼';
+            this.layerListToggle.innerHTML = '<i class="iconoir-nav-arrow-down" style="font-size: 14px;"></i>';
         }
     }
 
@@ -820,5 +823,19 @@ export class UIController {
      */
     hideVideoTrimControls() {
         this.videoTrimSection.style.display = 'none';
+    }
+
+    /**
+     * Show success modal
+     */
+    showSuccessModal() {
+        this.successModal.classList.add('active');
+    }
+
+    /**
+     * Hide success modal
+     */
+    hideSuccessModal() {
+        this.successModal.classList.remove('active');
     }
 }

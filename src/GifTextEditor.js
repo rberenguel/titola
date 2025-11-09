@@ -247,7 +247,7 @@ export class GifTextEditor {
                     onProgress: (p) => this.ui.updateExportProgress(p),
                     onFinished: (blob) => {
                         this.ui.hideExportProgress();
-                        alert('GIF exported successfully!');
+                        this.ui.showSuccessModal();
                     }
                 }
             );

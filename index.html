@@ -3,377 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GIF Text Editor</title>
-    <style>
-        /* Solarized Dark Color Palette */
-        :root {
-            /* Base colors */
-            --sol-base03:    #002b36;
-            --sol-base02:    #073642;
-            --sol-base01:    #586e75;
-            --sol-base00:    #657b83;
-            --sol-base0:     #839496;
-            --sol-base1:     #93a1a1;
-            --sol-base2:     #eee8d5;
-            --sol-base3:     #fdf6e3;
-
-            /* Accent colors */
-            --sol-yellow:    #b58900;
-            --sol-orange:    #cb4b16;
-            --sol-red:       #dc322f;
-            --sol-magenta:   #d33682;
-            --sol-violet:    #6c71c4;
-            --sol-blue:      #268bd2;
-            --sol-cyan:      #2aa198;
-            --sol-green:     #859900;
-
-            /* Semantic variables */
-            --bg-primary:    #000000;
-            --bg-secondary:  var(--sol-base03);
-            --bg-tertiary:   var(--sol-base02);
-            --text-primary:  var(--sol-base0);
-            --text-secondary: var(--sol-base1);
-            --text-muted:    var(--sol-base01);
-            --text-highlight: var(--sol-base3);
-            --border-color:  var(--sol-base01);
-
-            /* Accent semantic variables */
-            --accent-primary:   var(--sol-orange);
-            --accent-secondary: var(--sol-cyan);
-            --accent-success:   var(--sol-green);
-            --accent-danger:    var(--sol-red);
-            --accent-info:      var(--sol-blue);
-
-            /* Translucent accent colors for hover states */
-            --accent-primary-hover:   rgba(203, 75, 22, 0.25);
-            --accent-danger-hover:    rgba(220, 50, 47, 0.25);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        h1 {
-            margin-bottom: 30px;
-            text-align: center;
-            color: var(--text-secondary);
-        }
-
-        h1 a {
-            color: inherit;
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        h1 a:hover {
-            color: var(--text-primary);
-        }
-
-        .upload-section {
-            background: var(--bg-secondary);
-            padding: 30px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-
-        .container:has(.editor-section.active) .upload-section {
-            display: none;
-        }
-
-        #fileInput {
-            display: none;
-        }
-
-        .upload-btn {
-            background: var(--bg-tertiary);
-            color: var(--accent-primary);
-            padding: 12px 30px;
-            border: 1px solid var(--accent-primary);
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: 500;
-            transition: all 0.2s;
-        }
-
-        .upload-btn:hover {
-            background: var(--accent-primary-hover);
-            color: var(--accent-primary);
-            border-color: var(--accent-primary);
-        }
-
-        .upload-info {
-            color: var(--text-muted);
-            font-size: 12px;
-            margin-top: 10px;
-        }
-
-        .editor-section {
-            display: none;
-            gap: 20px;
-        }
-
-        .editor-section.active {
-            display: grid;
-            grid-template-columns: 1fr 350px;
-        }
-
-        .canvas-container {
-            background: var(--bg-secondary);
-            padding: 20px;
-            border-radius: 10px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        #canvas {
-            border: 2px solid var(--border-color);
-            max-width: 100%;
-            image-rendering: pixelated;
-            cursor: crosshair;
-        }
-
-        #canvas.dragging {
-            cursor: move;
-        }
-
-        #canvas.resizing {
-            cursor: nwse-resize;
-        }
-
-        .text-marker {
-            position: absolute;
-            width: 10px;
-            height: 10px;
-            background: var(--accent-success);
-            border: 2px solid var(--text-highlight);
-            border-radius: 50%;
-            transform: translate(-50%, -50%);
-            pointer-events: none;
-            z-index: 100;
-        }
-
-        .timeline {
-            margin-top: 20px;
-            width: 100%;
-        }
-
-        .timeline-slider {
-            width: 100%;
-            height: 40px;
-        }
-
-        .frame-info {
-            text-align: center;
-            margin-top: 10px;
-            color: var(--text-secondary);
-        }
-
-        .controls-panel {
-            background: var(--bg-secondary);
-            padding: 20px;
-            border-radius: 10px;
-            overflow-y: auto;
-        }
-
-        .control-group {
-            margin-bottom: 25px;
-        }
-
-        .control-group h3 {
-            margin-bottom: 15px;
-            color: var(--text-secondary);
-            font-size: 16px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 5px;
-            color: var(--text-secondary);
-            font-size: 14px;
-        }
-
-        input[type="text"],
-        input[type="number"],
-        input[type="color"],
-        select {
-            width: 100%;
-            padding: 8px;
-            background: var(--bg-tertiary);
-            border: 1px solid var(--border-color);
-            border-radius: 5px;
-            color: var(--text-primary);
-            margin-bottom: 10px;
-        }
-
-        input[type="text"]:focus,
-        input[type="number"]:focus,
-        select:focus {
-            outline: none;
-            border-color: var(--accent-primary);
-        }
-
-        /* Button styling */
-        button {
-            background: var(--bg-tertiary);
-            color: var(--text-secondary);
-            padding: 10px 20px;
-            border: 1px solid var(--border-color);
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 500;
-            transition: all 0.2s;
-            width: 100%;
-            margin-bottom: 10px;
-        }
-
-        button:hover {
-            background: var(--accent-primary-hover);
-            color: var(--accent-primary);
-            border-color: var(--accent-primary);
-        }
-
-        button.danger {
-            color: var(--accent-danger);
-            border-color: var(--accent-danger);
-        }
-
-        button.danger:hover {
-            background: var(--accent-danger-hover);
-            color: var(--accent-danger);
-            border-color: var(--accent-danger);
-        }
-
-        button.success {
-            color: var(--accent-primary);
-            border-color: var(--accent-primary);
-        }
-
-        button.success:hover {
-            background: var(--accent-primary-hover);
-            color: var(--accent-primary);
-            border-color: var(--accent-primary);
-        }
-
-        .text-list {
-            list-style: none;
-            margin-top: 10px;
-        }
-
-        .text-item {
-            background: transparent;
-            padding: 10px;
-            border-radius: 5px;
-            margin-bottom: 10px;
-            border-left: 3px solid var(--border-color);
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .text-item:hover {
-            background: var(--bg-tertiary);
-            border-left-color: var(--accent-primary);
-        }
-
-        .text-item.selected {
-            border-left-color: var(--accent-secondary);
-            background: var(--bg-tertiary);
-        }
-
-        .text-item-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 5px;
-        }
-
-        .text-item-content {
-            font-size: 12px;
-            color: var(--text-secondary);
-        }
-
-        .text-item button {
-            width: auto;
-            padding: 5px 10px;
-            font-size: 12px;
-            margin: 0 2px;
-        }
-
-        #textListContainer {
-            max-height: 400px;
-            overflow-y: auto;
-            transition: max-height 0.3s ease;
-        }
-
-        #textListContainer.collapsed {
-            max-height: 0;
-            overflow: hidden;
-        }
-
-        .playback-controls {
-            display: flex;
-            gap: 10px;
-            margin-top: 10px;
-        }
-
-        .playback-controls button {
-            flex: 1;
-            margin-bottom: 0;
-        }
-
-        .loading {
-            text-align: center;
-            color: var(--accent-success);
-            margin-top: 20px;
-        }
-
-        .progress-bar {
-            width: 100%;
-            height: 30px;
-            background: var(--bg-tertiary);
-            border-radius: 5px;
-            overflow: hidden;
-            margin-top: 10px;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: var(--accent-primary);
-            transition: width 0.3s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            color: var(--bg-primary);
-            font-weight: 500;
-        }
-    </style>
+    <meta name="description" content="Add text and image overlays to GIFs and videos with per-frame positioning">
+    <title>Titola</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="fonts/inter.css">
+    <link rel="stylesheet" href="fonts/iconoir/iconoir.css">
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <div class="container">
-        <h1><a onclick="window.location.reload()">🎨 GIF Text Editor</a></h1>
+        <h1><a onclick="window.location.reload()">Titola</a></h1>
         
         <div class="upload-section">
             <input type="file" id="fileInput" accept="image/gif,video/mp4,video/quicktime,video/webm">
             <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
-                📁 Upload GIF or Video
+                <i class="iconoir-upload"></i>
+                Upload GIF or Video
             </button>
             <div class="upload-info">
                 Videos will be converted to 5 frames/second (max 100 frames)
@@ -394,7 +40,7 @@
                     </div>
                 </div>
 
-                <button class="success" onclick="app.processVideo()" style="width: 100%;">▶️ Process Video</button>
+                <button class="success" onclick="app.processVideo()" style="width: 100%;"><i class="iconoir-play"></i>Process Video</button>
             </div>
         </div>
         
@@ -403,9 +49,9 @@
                 <canvas id="canvas"></canvas>
                 
                 <div class="playback-controls">
-                    <button onclick="app.togglePlayback()">⏯️ Play/Pause</button>
-                    <button onclick="app.previousFrame()">⏮️ Previous</button>
-                    <button onclick="app.nextFrame()">⏭️ Next</button>
+                    <button onclick="app.togglePlayback()"><i class="iconoir-play"></i>Play/Pause</button>
+                    <button onclick="app.previousFrame()"><i class="iconoir-skip-prev"></i>Previous</button>
+                    <button onclick="app.nextFrame()"><i class="iconoir-skip-next"></i>Next</button>
                 </div>
                 
                 <div class="timeline">
@@ -427,12 +73,12 @@
                     </h3>
                     
                     <div id="addNewButton">
-                        <button class="success" onclick="app.ui.showAddTextForm()">➕ Add New Text</button>
+                        <button class="success" onclick="app.ui.showAddTextForm()"><i class="iconoir-plus"></i>Add New Text</button>
                     </div>
 
                     <div id="addNewImageButton" style="display: none;">
                         <input type="file" id="imageInput" accept="image/png,image/jpeg,image/gif" style="display: none;">
-                        <button class="success" onclick="document.getElementById('imageInput').click()">🖼️ Add Image Overlay</button>
+                        <button class="success" onclick="document.getElementById('imageInput').click()"><i class="iconoir-media-image"></i>Add Image Overlay</button>
                     </div>
 
                     <div id="imageForm" style="display: none;">
@@ -478,8 +124,8 @@
                         </div>
 
                         <div id="imageEditButtons">
-                            <button class="success" onclick="app.ui.updateImageLayer()">💾 Update Image</button>
-                            <button onclick="app.ui.cancelImageEdit()">❌ Cancel</button>
+                            <button class="success" onclick="app.ui.updateImageLayer()"><i class="iconoir-check"></i>Update Image</button>
+                            <button onclick="app.ui.cancelImageEdit()"><i class="iconoir-xmark"></i>Cancel</button>
                         </div>
                     </div>
 
@@ -511,14 +157,20 @@
                         <input type="number" id="fontSize" min="10" max="200" value="32">
                         
                         <label>Font:</label>
-                        <select id="fontFamily">
-                            <option value="Arial">Arial</option>
-                            <option value="Impact">Impact</option>
-                            <option value="Comic Sans MS">Comic Sans MS</option>
-                            <option value="Courier New">Courier New</option>
-                            <option value="Georgia">Georgia</option>
-                            <option value="Times New Roman">Times New Roman</option>
-                        </select>
+                        <input type="text" id="fontFamily" list="fontList" value="Arial" placeholder="Type or select a font">
+                        <datalist id="fontList">
+                            <option value="Arial">
+                            <option value="Impact">
+                            <option value="Comic Sans MS">
+                            <option value="Courier New">
+                            <option value="Georgia">
+                            <option value="Times New Roman">
+                            <option value="Verdana">
+                            <option value="Helvetica">
+                            <option value="Trebuchet MS">
+                            <option value="Lucida Console">
+                            <option value="Monospace">
+                        </datalist>
                         
                         <label>Text Color:</label>
                         <input type="color" id="textColor" value="#ffffff">
@@ -569,20 +221,20 @@
                         </div>
                         
                         <div id="addModeButtons">
-                            <button class="success" onclick="app.ui.addText()">💾 Save Text</button>
-                            <button onclick="app.ui.hideTextForm()">❌ Cancel</button>
+                            <button class="success" onclick="app.ui.addText()"><i class="iconoir-check"></i>Save Text</button>
+                            <button onclick="app.ui.hideTextForm()"><i class="iconoir-xmark"></i>Cancel</button>
                         </div>
 
                         <div id="editModeButtons" style="display: none;">
-                            <button class="success" onclick="app.ui.updateLayer()">💾 Update Text</button>
-                            <button onclick="app.ui.cancelEdit()">❌ Cancel</button>
+                            <button class="success" onclick="app.ui.updateLayer()"><i class="iconoir-check"></i>Update Text</button>
+                            <button onclick="app.ui.cancelEdit()"><i class="iconoir-xmark"></i>Cancel</button>
                         </div>
                     </div>
                 </div>
                 
                 <div class="control-group">
                     <h3 onclick="app.ui.toggleLayerList()" style="cursor: pointer; user-select: none;">
-                        <span id="textListToggle">▼</span> Layers (<span id="textCount">0</span>)
+                        <span id="textListToggle"><i class="iconoir-nav-arrow-down" style="font-size: 14px;"></i></span> Layers (<span id="textCount">0</span>)
                     </h3>
                     <div id="textListContainer">
                         <ul class="text-list" id="textList"></ul>
@@ -609,7 +261,7 @@
                         <label for="speedMultiplier" style="margin-bottom: 5px; color: var(--text-secondary);">Playback Speed (1.0 = normal):</label>
                         <input type="number" id="speedMultiplier" value="1.0" min="0.1" max="5.0" step="0.1" style="width: 100%;">
                     </div>
-                    <button class="success" onclick="app.exportGif()">💾 Export GIF</button>
+                    <button class="success" onclick="app.exportGif()"><i class="iconoir-floppy-disk"></i>Export GIF</button>
                     <div id="exportProgress" style="display: none;">
                         <div class="progress-bar">
                             <div class="progress-fill" id="progressFill" style="width: 0%">0%</div>
@@ -617,6 +269,18 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="iconoir-check-circle"></i>
+                <h2>Export Complete</h2>
+            </div>
+            <p>Your GIF has been exported successfully!</p>
+            <button class="success" onclick="app.ui.hideSuccessModal()"><i class="iconoir-check"></i>OK</button>
         </div>
     </div>
 
