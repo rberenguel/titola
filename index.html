@@ -5,35 +5,94 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GIF Text Editor</title>
     <style>
+        /* Solarized Dark Color Palette */
+        :root {
+            /* Base colors */
+            --sol-base03:    #002b36;
+            --sol-base02:    #073642;
+            --sol-base01:    #586e75;
+            --sol-base00:    #657b83;
+            --sol-base0:     #839496;
+            --sol-base1:     #93a1a1;
+            --sol-base2:     #eee8d5;
+            --sol-base3:     #fdf6e3;
+
+            /* Accent colors */
+            --sol-yellow:    #b58900;
+            --sol-orange:    #cb4b16;
+            --sol-red:       #dc322f;
+            --sol-magenta:   #d33682;
+            --sol-violet:    #6c71c4;
+            --sol-blue:      #268bd2;
+            --sol-cyan:      #2aa198;
+            --sol-green:     #859900;
+
+            /* Semantic variables */
+            --bg-primary:    #000000;
+            --bg-secondary:  var(--sol-base03);
+            --bg-tertiary:   var(--sol-base02);
+            --text-primary:  var(--sol-base0);
+            --text-secondary: var(--sol-base1);
+            --text-muted:    var(--sol-base01);
+            --text-highlight: var(--sol-base3);
+            --border-color:  var(--sol-base01);
+
+            /* Accent semantic variables */
+            --accent-primary:   var(--sol-orange);
+            --accent-secondary: var(--sol-cyan);
+            --accent-success:   var(--sol-green);
+            --accent-danger:    var(--sol-red);
+            --accent-info:      var(--sol-blue);
+
+            /* Translucent accent colors for hover states */
+            --accent-primary-hover:   rgba(203, 75, 22, 0.25);
+            --accent-danger-hover:    rgba(220, 50, 47, 0.25);
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #002b36;
-            color: #839496;
+            background: var(--bg-primary);
+            color: var(--text-primary);
             padding: 20px;
         }
-        
+
         .container {
             max-width: 1200px;
             margin: 0 auto;
         }
-        
+
         h1 {
             margin-bottom: 30px;
             text-align: center;
+            color: var(--text-secondary);
         }
-        
+
+        h1 a {
+            color: inherit;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        h1 a:hover {
+            color: var(--text-primary);
+        }
+
         .upload-section {
-            background: #073642;
+            background: var(--bg-secondary);
             padding: 30px;
             border-radius: 10px;
             margin-bottom: 20px;
             text-align: center;
+        }
+
+        .container:has(.editor-section.active) .upload-section {
+            display: none;
         }
 
         #fileInput {
@@ -41,38 +100,41 @@
         }
 
         .upload-btn {
-            background: #859900;
-            color: #fdf6e3;
+            background: var(--bg-tertiary);
+            color: var(--accent-primary);
             padding: 12px 30px;
-            border: none;
+            border: 1px solid var(--accent-primary);
             border-radius: 5px;
             cursor: pointer;
             font-size: 16px;
-            transition: background 0.3s;
+            font-weight: 500;
+            transition: all 0.2s;
         }
 
         .upload-btn:hover {
-            background: #98b011;
+            background: var(--accent-primary-hover);
+            color: var(--accent-primary);
+            border-color: var(--accent-primary);
         }
 
         .upload-info {
-            color: #586e75;
+            color: var(--text-muted);
             font-size: 12px;
             margin-top: 10px;
         }
-        
+
         .editor-section {
             display: none;
             gap: 20px;
         }
-        
+
         .editor-section.active {
             display: grid;
             grid-template-columns: 1fr 350px;
         }
-        
+
         .canvas-container {
-            background: #073642;
+            background: var(--bg-secondary);
             padding: 20px;
             border-radius: 10px;
             display: flex;
@@ -81,12 +143,12 @@
         }
 
         #canvas {
-            border: 2px solid #586e75;
+            border: 2px solid var(--border-color);
             max-width: 100%;
             image-rendering: pixelated;
             cursor: crosshair;
         }
-        
+
         #canvas.dragging {
             cursor: move;
         }
@@ -94,13 +156,13 @@
         #canvas.resizing {
             cursor: nwse-resize;
         }
-        
+
         .text-marker {
             position: absolute;
             width: 10px;
             height: 10px;
-            background: #859900;
-            border: 2px solid #fdf6e3;
+            background: var(--accent-success);
+            border: 2px solid var(--text-highlight);
             border-radius: 50%;
             transform: translate(-50%, -50%);
             pointer-events: none;
@@ -120,11 +182,11 @@
         .frame-info {
             text-align: center;
             margin-top: 10px;
-            color: #93a1a1;
+            color: var(--text-secondary);
         }
 
         .controls-panel {
-            background: #073642;
+            background: var(--bg-secondary);
             padding: 20px;
             border-radius: 10px;
             overflow-y: auto;
@@ -136,14 +198,14 @@
 
         .control-group h3 {
             margin-bottom: 15px;
-            color: #859900;
+            color: var(--text-secondary);
             font-size: 16px;
         }
 
         label {
             display: block;
             margin-bottom: 5px;
-            color: #93a1a1;
+            color: var(--text-secondary);
             font-size: 14px;
         }
 
@@ -153,68 +215,86 @@
         select {
             width: 100%;
             padding: 8px;
-            background: #002b36;
-            border: 1px solid #586e75;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
             border-radius: 5px;
-            color: #839496;
+            color: var(--text-primary);
             margin-bottom: 10px;
         }
 
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        /* Button styling */
         button {
-            background: #268bd2;
-            color: #fdf6e3;
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
             padding: 10px 20px;
-            border: none;
+            border: 1px solid var(--border-color);
             border-radius: 5px;
             cursor: pointer;
             font-size: 14px;
-            transition: background 0.3s;
+            font-weight: 500;
+            transition: all 0.2s;
             width: 100%;
             margin-bottom: 10px;
         }
 
         button:hover {
-            background: #2aa198;
+            background: var(--accent-primary-hover);
+            color: var(--accent-primary);
+            border-color: var(--accent-primary);
         }
 
         button.danger {
-            background: #dc322f;
+            color: var(--accent-danger);
+            border-color: var(--accent-danger);
         }
 
         button.danger:hover {
-            background: #cb4b16;
+            background: var(--accent-danger-hover);
+            color: var(--accent-danger);
+            border-color: var(--accent-danger);
         }
 
         button.success {
-            background: #859900;
+            color: var(--accent-primary);
+            border-color: var(--accent-primary);
         }
 
         button.success:hover {
-            background: #98b011;
+            background: var(--accent-primary-hover);
+            color: var(--accent-primary);
+            border-color: var(--accent-primary);
         }
-        
+
         .text-list {
             list-style: none;
             margin-top: 10px;
         }
 
         .text-item {
-            background: #002b36;
+            background: transparent;
             padding: 10px;
             border-radius: 5px;
             margin-bottom: 10px;
-            border-left: 3px solid #859900;
+            border-left: 3px solid var(--border-color);
             cursor: pointer;
-            transition: background 0.2s;
+            transition: all 0.2s;
         }
 
         .text-item:hover {
-            background: #073642;
+            background: var(--bg-tertiary);
+            border-left-color: var(--accent-primary);
         }
 
         .text-item.selected {
-            border-left-color: #268bd2;
-            background: #073642;
+            border-left-color: var(--accent-secondary);
+            background: var(--bg-tertiary);
         }
 
         .text-item-header {
@@ -226,47 +306,48 @@
 
         .text-item-content {
             font-size: 12px;
-            color: #93a1a1;
+            color: var(--text-secondary);
         }
-        
+
         .text-item button {
             width: auto;
             padding: 5px 10px;
             font-size: 12px;
             margin: 0 2px;
         }
-        
+
         #textListContainer {
             max-height: 400px;
             overflow-y: auto;
             transition: max-height 0.3s ease;
         }
-        
+
         #textListContainer.collapsed {
             max-height: 0;
             overflow: hidden;
         }
-        
+
         .playback-controls {
             display: flex;
             gap: 10px;
             margin-top: 10px;
         }
-        
+
         .playback-controls button {
             flex: 1;
+            margin-bottom: 0;
         }
-        
+
         .loading {
             text-align: center;
-            color: #859900;
+            color: var(--accent-success);
             margin-top: 20px;
         }
 
         .progress-bar {
             width: 100%;
             height: 30px;
-            background: #002b36;
+            background: var(--bg-tertiary);
             border-radius: 5px;
             overflow: hidden;
             margin-top: 10px;
@@ -274,19 +355,20 @@
 
         .progress-fill {
             height: 100%;
-            background: #859900;
+            background: var(--accent-primary);
             transition: width 0.3s;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 12px;
-            color: #fdf6e3;
+            color: var(--bg-primary);
+            font-weight: 500;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>🎨 GIF Text Editor</h1>
+        <h1><a onclick="window.location.reload()">🎨 GIF Text Editor</a></h1>
         
         <div class="upload-section">
             <input type="file" id="fileInput" accept="image/gif,video/mp4,video/quicktime,video/webm">
@@ -297,18 +379,18 @@
                 Videos will be converted to 5 frames/second (max 100 frames)
             </div>
 
-            <div id="videoTrimSection" style="display: none; margin-top: 20px; padding: 20px; background: #002b36; border-radius: 5px;">
-                <h3 style="color: #859900; margin-bottom: 10px;">Video Settings</h3>
-                <div id="videoInfo" style="color: #93a1a1; font-size: 14px; margin-bottom: 15px;"></div>
+            <div id="videoTrimSection" style="display: none; margin-top: 20px; padding: 20px; background: var(--bg-secondary); border-radius: 5px;">
+                <h3 style="color: var(--text-secondary); margin-bottom: 10px;">Video Settings</h3>
+                <div id="videoInfo" style="color: var(--text-secondary); font-size: 14px; margin-bottom: 15px;"></div>
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
                     <div>
-                        <label style="color: #93a1a1; font-size: 14px;">Start Time (seconds):</label>
-                        <input type="number" id="videoStartTime" min="0" step="0.1" value="0" style="width: 100%; padding: 8px; background: #073642; border: 1px solid #586e75; border-radius: 5px; color: #839496;">
+                        <label style="color: var(--text-secondary); font-size: 14px;">Start Time (seconds):</label>
+                        <input type="number" id="videoStartTime" min="0" step="0.1" value="0" style="width: 100%; padding: 8px; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 5px; color: var(--text-primary);">
                     </div>
                     <div>
-                        <label style="color: #93a1a1; font-size: 14px;">End Time (seconds):</label>
-                        <input type="number" id="videoEndTime" min="0" step="0.1" value="10" style="width: 100%; padding: 8px; background: #073642; border: 1px solid #586e75; border-radius: 5px; color: #839496;">
+                        <label style="color: var(--text-secondary); font-size: 14px;">End Time (seconds):</label>
+                        <input type="number" id="videoEndTime" min="0" step="0.1" value="10" style="width: 100%; padding: 8px; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 5px; color: var(--text-primary);">
                     </div>
                 </div>
 
@@ -339,7 +421,7 @@
                 <div class="control-group">
                     <h3>
                         <span id="formModeTitle">Add Text</span>
-                        <span id="editModeIndicator" style="display: none; color: #2196F3; font-size: 14px; margin-left: 10px;">
+                        <span id="editModeIndicator" style="display: none; color: var(--accent-info); font-size: 14px; margin-left: 10px;">
                             (Editing)
                         </span>
                     </h3>
@@ -383,7 +465,7 @@
                         <label>Opacity:</label>
                         <input type="number" id="imageOpacity" min="0" max="1" step="0.1" value="1.0">
 
-                        <label>Position: <span style="color: #859900; font-size: 12px;">Click/drag on canvas, drag corners to resize</span></label>
+                        <label>Position: <span style="color: var(--accent-success); font-size: 12px;">Click/drag on canvas, drag corners to resize</span></label>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
                             <div>
                                 <label style="font-size: 12px;">X (%):</label>
@@ -464,7 +546,7 @@
                                 <input type="number" id="bgHeight" min="0" max="200" value="0" placeholder="Auto">
                             </div>
                         </div>
-                        <div style="font-size: 11px; color: #586e75; margin-bottom: 10px;">
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;">
                             Leave width/height at 0 for auto-size
                         </div>
                         
@@ -474,7 +556,7 @@
                         <label>Stroke Width:</label>
                         <input type="number" id="strokeWidth" min="0" max="20" value="2">
                         
-                        <label>Position: <span style="color: #859900; font-size: 12px;">Click/drag on canvas</span></label>
+                        <label>Position: <span style="color: var(--accent-success); font-size: 12px;">Click/drag on canvas</span></label>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
                             <div>
                                 <label style="font-size: 12px;">X (%):</label>
@@ -504,7 +586,7 @@
                     </h3>
                     <div id="textListContainer">
                         <ul class="text-list" id="textList"></ul>
-                        <div style="text-align: center; color: #586e75; font-size: 12px; padding: 20px;" id="emptyTextMessage">
+                        <div style="text-align: center; color: var(--text-muted); font-size: 12px; padding: 20px;" id="emptyTextMessage">
                             No layers yet
                         </div>
                     </div>
@@ -515,16 +597,16 @@
                     
                     <div style="margin-bottom: 10px; display: flex; align-items: center; gap: 10px;">
                         <input type="checkbox" id="optimizeSize" style="width: auto; margin-bottom: 0;">
-                        <label for="optimizeSize" style="margin-bottom: 0; color: #93a1a1;">Optimize for size (lower quality)</label>
+                        <label for="optimizeSize" style="margin-bottom: 0; color: var(--text-secondary);">Optimize for size (lower quality)</label>
                     </div>
 
                     <div style="margin-bottom: 10px; display: flex; align-items: center; gap: 10px;">
                         <input type="checkbox" id="loopOnce" checked style="width: auto; margin-bottom: 0;">
-                        <label for="loopOnce" style="margin-bottom: 0; color: #93a1a1;">Loop only once</label>
+                        <label for="loopOnce" style="margin-bottom: 0; color: var(--text-secondary);">Loop only once</label>
                     </div>
 
                     <div style="margin-bottom: 15px;">
-                        <label for="speedMultiplier" style="margin-bottom: 5px; color: #93a1a1;">Playback Speed (1.0 = normal):</label>
+                        <label for="speedMultiplier" style="margin-bottom: 5px; color: var(--text-secondary);">Playback Speed (1.0 = normal):</label>
                         <input type="number" id="speedMultiplier" value="1.0" min="0.1" max="5.0" step="0.1" style="width: 100%;">
                     </div>
                     <button class="success" onclick="app.exportGif()">💾 Export GIF</button>
