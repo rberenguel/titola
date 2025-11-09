@@ -311,77 +311,105 @@
                             (Editing)
                         </span>
                     </h3>
-                    <label>Text Content:</label>
-                    <input type="text" id="textContent" placeholder="Enter text...">
                     
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                        <div>
-                            <label>Start Frame:</label>
-                            <input type="number" id="startFrame" min="0" value="0">
-                        </div>
-                        <div>
-                            <label>End Frame:</label>
-                            <input type="number" id="endFrame" min="0" value="0">
-                        </div>
+                    <div id="addNewButton">
+                        <button class="success" onclick="app.showAddForm()">➕ Add New Text</button>
                     </div>
                     
-                    <button onclick="app.setEndFrameToCurrent()" style="font-size: 12px; padding: 6px;">
-                        Set End = Current Frame
-                    </button>
-                    
-                    <label>Font Size:</label>
-                    <input type="number" id="fontSize" min="10" max="200" value="32">
-                    
-                    <label>Font:</label>
-                    <select id="fontFamily">
-                        <option value="Arial">Arial</option>
-                        <option value="Impact">Impact</option>
-                        <option value="Comic Sans MS">Comic Sans MS</option>
-                        <option value="Courier New">Courier New</option>
-                        <option value="Georgia">Georgia</option>
-                        <option value="Times New Roman">Times New Roman</option>
-                    </select>
-                    
-                    <label>Text Color:</label>
-                    <input type="color" id="textColor" value="#ffffff">
-                    
-                    <label>Background Color:</label>
-                    <div style="display: grid; grid-template-columns: 1fr auto; gap: 5px; align-items: center;">
-                        <input type="color" id="bgColor" value="#000000">
-                        <label style="margin: 0; display: flex; align-items: center; gap: 5px;">
-                            <input type="checkbox" id="useBgColor" checked>
-                            <span style="font-size: 12px;">Use BG</span>
-                        </label>
-                    </div>
-                    
-                    <label>Background Padding:</label>
-                    <input type="number" id="bgPadding" min="0" max="50" value="8">
-                    
-                    <label>Stroke Color:</label>
-                    <input type="color" id="strokeColor" value="#000000">
-                    
-                    <label>Stroke Width:</label>
-                    <input type="number" id="strokeWidth" min="0" max="20" value="2">
-                    
-                    <label>Position: <span style="color: #4CAF50; font-size: 12px;">Click/drag on canvas</span></label>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                        <div>
-                            <label style="font-size: 12px;">X (%):</label>
-                            <input type="number" id="textX" min="0" max="100" value="50">
+                    <div id="textForm" style="display: none;">
+                        <label>Text Content:</label>
+                        <input type="text" id="textContent" placeholder="Enter text...">
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <div>
+                                <label>Start Frame:</label>
+                                <input type="number" id="startFrame" min="0" value="0">
+                            </div>
+                            <div>
+                                <label>End Frame:</label>
+                                <input type="number" id="endFrame" min="0" value="0">
+                            </div>
                         </div>
-                        <div>
-                            <label style="font-size: 12px;">Y (%):</label>
-                            <input type="number" id="textY" min="0" max="100" value="50">
+                        
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                            <button onclick="app.setStartFrameToCurrent()" style="font-size: 12px; padding: 6px;">
+                                Set Start = Current
+                            </button>
+                            <button onclick="app.setEndFrameToCurrent()" style="font-size: 12px; padding: 6px;">
+                                Set End = Current
+                            </button>
                         </div>
-                    </div>
-                    
-                    <div id="addModeButtons">
-                        <button class="success" onclick="app.addText()">➕ Add Text</button>
-                    </div>
-                    
-                    <div id="editModeButtons" style="display: none;">
-                        <button class="success" onclick="app.updateText()">💾 Update Text</button>
-                        <button onclick="app.cancelEdit()">❌ Cancel</button>
+                        
+                        <label>Font Size:</label>
+                        <input type="number" id="fontSize" min="10" max="200" value="32">
+                        
+                        <label>Font:</label>
+                        <select id="fontFamily">
+                            <option value="Arial">Arial</option>
+                            <option value="Impact">Impact</option>
+                            <option value="Comic Sans MS">Comic Sans MS</option>
+                            <option value="Courier New">Courier New</option>
+                            <option value="Georgia">Georgia</option>
+                            <option value="Times New Roman">Times New Roman</option>
+                        </select>
+                        
+                        <label>Text Color:</label>
+                        <input type="color" id="textColor" value="#ffffff">
+                        
+                        <label>Background:</label>
+                        <div style="display: grid; grid-template-columns: 1fr auto; gap: 5px; align-items: center; margin-bottom: 10px;">
+                            <input type="color" id="bgColor" value="#000000">
+                            <label style="margin: 0; display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" id="useBgColor" checked>
+                                <span style="font-size: 12px;">Use BG</span>
+                            </label>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                            <div>
+                                <label style="font-size: 12px;">Padding:</label>
+                                <input type="number" id="bgPadding" min="0" max="50" value="8">
+                            </div>
+                            <div>
+                                <label style="font-size: 12px;">Width (%):</label>
+                                <input type="number" id="bgWidth" min="0" max="200" value="0" placeholder="Auto">
+                            </div>
+                            <div>
+                                <label style="font-size: 12px;">Height (%):</label>
+                                <input type="number" id="bgHeight" min="0" max="200" value="0" placeholder="Auto">
+                            </div>
+                        </div>
+                        <div style="font-size: 11px; color: #666; margin-bottom: 10px;">
+                            Leave width/height at 0 for auto-size
+                        </div>
+                        
+                        <label>Stroke Color:</label>
+                        <input type="color" id="strokeColor" value="#000000">
+                        
+                        <label>Stroke Width:</label>
+                        <input type="number" id="strokeWidth" min="0" max="20" value="2">
+                        
+                        <label>Position: <span style="color: #4CAF50; font-size: 12px;">Click/drag on canvas</span></label>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <div>
+                                <label style="font-size: 12px;">X (%):</label>
+                                <input type="number" id="textX" min="0" max="100" value="50">
+                            </div>
+                            <div>
+                                <label style="font-size: 12px;">Y (%):</label>
+                                <input type="number" id="textY" min="0" max="100" value="50">
+                            </div>
+                        </div>
+                        
+                        <div id="addModeButtons">
+                            <button class="success" onclick="app.addText()">💾 Save Text</button>
+                            <button onclick="app.hideAddForm()">❌ Cancel</button>
+                        </div>
+                        
+                        <div id="editModeButtons" style="display: none;">
+                            <button class="success" onclick="app.updateText()">💾 Update Text</button>
+                            <button onclick="app.cancelEdit()">❌ Cancel</button>
+                        </div>
                     </div>
                 </div>
                 
@@ -397,8 +425,23 @@
                     </div>
                 </div>
                 
-                <div class="control-group">
+<div class="control-group">
                     <h3>Export</h3>
+                    
+                    <div style="margin-bottom: 10px; display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="optimizeSize" style="width: auto; margin-bottom: 0;">
+                        <label for="optimizeSize" style="margin-bottom: 0; color: #aaa;">Optimize for size (lower quality)</label>
+                    </div>
+
+                    <div style="margin-bottom: 10px; display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="loopOnce" style="width: auto; margin-bottom: 0;">
+                        <label for="loopOnce" style="margin-bottom: 0; color: #aaa;">Loop only once</label>
+                    </div>
+                    
+                    <div style="margin-bottom: 15px;">
+                        <label for="speedMultiplier" style="margin-bottom: 5px; color: #aaa;">Playback Speed (1.0 = normal):</label>
+                        <input type="number" id="speedMultiplier" value="1.0" min="0.1" max="5.0" step="0.1" style="width: 100%;">
+                    </div>
                     <button class="success" onclick="app.exportGif()">💾 Export GIF</button>
                     <div id="exportProgress" style="display: none;">
                         <div class="progress-bar">
@@ -411,7 +454,7 @@
     </div>
 
     <script src="libs/omggif.min.js"></script>
-<script src="libs/gif.js"></script>
+    <script src="libs/gif.js"></script>
     
     <script src="app.js"></script>
 </body>
