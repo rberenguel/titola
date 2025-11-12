@@ -99,51 +99,6 @@ export class UIController {
     }
 
     /**
-     * Initialize event listeners
-     */
-    initEventListeners() {
-        // File input
-        this.fileInput.addEventListener('change', (e) => this.editor.loadFile(e));
-
-        // Image input
-        if (this.imageInput) {
-            this.imageInput.addEventListener('change', (e) => {
-                const file = e.target.files[0];
-                if (file) {
-                    this.editor.loadImageOverlay(file);
-                    this.imageInput.value = ''; // Reset input
-                }
-            });
-        }
-
-        // Timeline
-        this.timeline.addEventListener('input', (e) => {
-            this.editor.seekToFrame(parseInt(e.target.value));
-        });
-
-        // Canvas interaction
-        this.canvas.addEventListener('mousedown', (e) => this.onCanvasMouseDown(e));
-        this.canvas.addEventListener('mousemove', (e) => this.onCanvasMouseMove(e));
-        this.canvas.addEventListener('mouseup', (e) => this.onCanvasMouseUp(e));
-        this.canvas.addEventListener('mouseleave', (e) => this.onCanvasMouseUp(e));
-
-        // Live preview for text form
-        const formInputs = [
-            'textContent', 'fontSize', 'fontFamily', 'textColor',
-            'strokeColor', 'strokeWidth', 'bgColor', 'useBgColor',
-            'bgPadding', 'bgWidth', 'bgHeight', 'textX', 'textY'
-        ];
-
-        formInputs.forEach(id => {
-            const el = document.getElementById(id);
-            if (el) {
-                el.addEventListener('input', () => this.updatePreview());
-                el.addEventListener('change', () => this.updatePreview());
-            }
-        });
-    }
-
-    /**
      * Show editor UI after file is loaded
      */
     showEditor() {
@@ -384,6 +339,7 @@ export class UIController {
         this.previewLayer = null;
         this.textForm.style.display = 'none';
         this.addNewButton.style.display = 'block';
+        if (this.addNewImageButton) this.addNewImageButton.style.display = 'block';
         this.editor.render();
     }
 
@@ -521,6 +477,9 @@ export class UIController {
             this.editImageLayer(layer);
         }
 
+        // Update layer list to show editing status
+        this.updateLayerList();
+
         // Navigate to visible frame
         if (this.editor.currentFrameIndex < layer.startFrame || this.editor.currentFrameIndex > layer.endFrame) {
             this.editor.seekToFrame(layer.startFrame);
@@ -551,6 +510,7 @@ export class UIController {
         this.imageX.value = pos.x;
         this.imageY.value = pos.y;
 
+        // Show edit mode UI
         this.editModeIndicator.style.display = 'inline';
         this.formModeTitle.textContent = 'Edit Image';
     }
@@ -697,6 +657,7 @@ export class UIController {
         layers.forEach((layer, index) => {
             const li = document.createElement('li');
             li.className = 'text-item';
+            li.dataset.layerId = layer.id;
             if (layer.id === this.editor.layerManager.selectedLayerId) {
                 li.classList.add('selected');
             }
@@ -717,8 +678,8 @@ export class UIController {
                 <div class="text-item-header">
                     <strong>${typeIcon} ${layer.type.charAt(0).toUpperCase() + layer.type.slice(1)} ${index + 1}${animIcon}</strong>
                     <div>
-                        <button onclick="app.ui.editLayer(${layer.id}); event.stopPropagation();" ${editButtonDisabled}><i class="iconoir-edit-pencil"></i>${editButtonText}</button>
-                        <button class="danger" onclick="app.ui.removeLayer(${layer.id}); event.stopPropagation();"><i class="iconoir-trash"></i>Delete</button>
+                        <button class="edit-layer-btn" data-layer-id="${layer.id}" ${editButtonDisabled}><i class="iconoir-edit-pencil"></i>${editButtonText}</button>
+                        <button class="danger remove-layer-btn" data-layer-id="${layer.id}"><i class="iconoir-trash"></i>Delete</button>
                     </div>
                 </div>
                 <div class="text-item-content">
@@ -727,7 +688,6 @@ export class UIController {
                 </div>
             `;
 
-            li.onclick = () => this.selectLayer(layer.id);
             this.layerList.appendChild(li);
         });
     }

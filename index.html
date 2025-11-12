@@ -13,11 +13,11 @@
 </head>
 <body>
     <div class="container">
-        <h1><a onclick="window.location.reload()">Titola</a></h1>
+        <h1><a>Titola</a></h1>
         
         <div class="upload-section">
             <input type="file" id="fileInput" accept="image/gif,video/mp4,video/quicktime,video/webm">
-            <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+            <button class="upload-btn">
                 <i class="iconoir-upload"></i>
                 Upload GIF or Video
             </button>
@@ -40,7 +40,7 @@
                     </div>
                 </div>
 
-                <button class="success" onclick="app.processVideo()" style="width: 100%;"><i class="iconoir-play"></i>Process Video</button>
+                <button id="processVideoButton" class="success" style="width: 100%;"><i class="iconoir-play"></i>Process Video</button>
             </div>
         </div>
         
@@ -49,9 +49,9 @@
                 <canvas id="canvas"></canvas>
                 
                 <div class="playback-controls">
-                    <button onclick="app.togglePlayback()"><i class="iconoir-play"></i>Play/Pause</button>
-                    <button onclick="app.previousFrame()"><i class="iconoir-skip-prev"></i>Previous</button>
-                    <button onclick="app.nextFrame()"><i class="iconoir-skip-next"></i>Next</button>
+                    <button id="togglePlaybackBtn"><i class="iconoir-play"></i>Play/Pause</button>
+                    <button id="previousFrameBtn"><i class="iconoir-skip-prev"></i>Previous</button>
+                    <button id="nextFrameBtn"><i class="iconoir-skip-next"></i>Next</button>
                 </div>
                 
                 <div class="timeline">
@@ -73,12 +73,12 @@
                     </h3>
                     
                     <div id="addNewButton">
-                        <button class="success" onclick="app.ui.showAddTextForm()"><i class="iconoir-plus"></i>Add New Text</button>
+                        <button class="success"><i class="iconoir-plus"></i>Add New Text</button>
                     </div>
 
                     <div id="addNewImageButton" style="display: none;">
                         <input type="file" id="imageInput" accept="image/png,image/jpeg,image/gif" style="display: none;">
-                        <button class="success" onclick="document.getElementById('imageInput').click()"><i class="iconoir-media-image"></i>Add Image Overlay</button>
+                        <button class="success"><i class="iconoir-media-image"></i>Add Image Overlay</button>
                     </div>
 
                     <div id="imageForm" style="display: none;">
@@ -97,17 +97,16 @@
                         </div>
 
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
-                            <button onclick="app.ui.setStartFrameToCurrent()" style="font-size: 12px; padding: 6px;">
+                            <button id="setImageStartFrameBtn" style="font-size: 12px; padding: 6px;">
                                 Set Start = Current
                             </button>
-                            <button onclick="app.ui.setEndFrameToCurrent()" style="font-size: 12px; padding: 6px;">
+                            <button id="setImageEndFrameBtn" style="font-size: 12px; padding: 6px;">
                                 Set End = Current
                             </button>
                         </div>
 
                         <label>Width (%):</label>
                         <input type="number" id="imageWidth" min="1" max="200" value="50">
-
                         <label>Opacity:</label>
                         <input type="number" id="imageOpacity" min="0" max="1" step="0.1" value="1.0">
 
@@ -124,8 +123,8 @@
                         </div>
 
                         <div id="imageEditButtons">
-                            <button class="success" onclick="app.ui.updateImageLayer()"><i class="iconoir-check"></i>Update Image</button>
-                            <button onclick="app.ui.cancelImageEdit()"><i class="iconoir-xmark"></i>Cancel</button>
+                            <button class="success"><i class="iconoir-check"></i>Update Image</button>
+                            <button><i class="iconoir-xmark"></i>Cancel</button>
                         </div>
                     </div>
 
@@ -145,10 +144,10 @@
                         </div>
                         
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
-                            <button onclick="app.ui.setStartFrameToCurrent()" style="font-size: 12px; padding: 6px;">
+                            <button id="setTextStartFrameBtn" style="font-size: 12px; padding: 6px;">
                                 Set Start = Current
                             </button>
-                            <button onclick="app.ui.setEndFrameToCurrent()" style="font-size: 12px; padding: 6px;">
+                            <button id="setTextEndFrameBtn" style="font-size: 12px; padding: 6px;">
                                 Set End = Current
                             </button>
                         </div>
@@ -221,19 +220,19 @@
                         </div>
                         
                         <div id="addModeButtons">
-                            <button class="success" onclick="app.ui.addText()"><i class="iconoir-check"></i>Save Text</button>
-                            <button onclick="app.ui.hideTextForm()"><i class="iconoir-xmark"></i>Cancel</button>
+                            <button class="success"><i class="iconoir-check"></i>Save Text</button>
+                            <button><i class="iconoir-xmark"></i>Cancel</button>
                         </div>
 
                         <div id="editModeButtons" style="display: none;">
-                            <button class="success" onclick="app.ui.updateLayer()"><i class="iconoir-check"></i>Update Text</button>
-                            <button onclick="app.ui.cancelEdit()"><i class="iconoir-xmark"></i>Cancel</button>
+                            <button class="success"><i class="iconoir-check"></i>Update Text</button>
+                            <button><i class="iconoir-xmark"></i>Cancel</button>
                         </div>
                     </div>
                 </div>
                 
                 <div class="control-group">
-                    <h3 onclick="app.ui.toggleLayerList()" style="cursor: pointer; user-select: none;">
+                    <h3 id="toggleLayerListBtn" style="cursor: pointer; user-select: none;">
                         <span id="textListToggle"><i class="iconoir-nav-arrow-down" style="font-size: 14px;"></i></span> Layers (<span id="textCount">0</span>)
                     </h3>
                     <div id="textListContainer">
@@ -261,7 +260,7 @@
                         <label for="speedMultiplier" style="margin-bottom: 5px; color: var(--text-secondary);">Playback Speed (1.0 = normal):</label>
                         <input type="number" id="speedMultiplier" value="1.0" min="0.1" max="5.0" step="0.1" style="width: 100%;">
                     </div>
-                    <button class="success" onclick="app.exportGif()"><i class="iconoir-floppy-disk"></i>Export GIF</button>
+                    <button id="exportGifBtn" class="success"><i class="iconoir-floppy-disk"></i>Export GIF</button>
                     <div id="exportProgress" style="display: none;">
                         <div class="progress-bar">
                             <div class="progress-fill" id="progressFill" style="width: 0%">0%</div>
@@ -280,13 +279,14 @@
                 <h2>Export Complete</h2>
             </div>
             <p>Your GIF has been exported successfully!</p>
-            <button class="success" onclick="app.ui.hideSuccessModal()"><i class="iconoir-check"></i>OK</button>
+            <button id="hideSuccessModalBtn" class="success"><i class="iconoir-check"></i>OK</button>
         </div>
     </div>
 
     <script src="libs/omggif.min.js"></script>
     <script src="libs/gif.js"></script>
 
+    <script type="module" src="handlers.js"></script>
     <script type="module" src="app.js"></script>
 </body>
 </html>

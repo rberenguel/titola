@@ -33,9 +33,6 @@ export class GifTextEditor {
         this.gifReader = null;
         this.pendingVideoFile = null;
         this.videoMetadata = null;
-
-        // Initialize
-        this.ui.initEventListeners();
     }
 
     /**
